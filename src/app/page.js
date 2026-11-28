@@ -1,11 +1,13 @@
-import React from 'react'
+import Navbar from "@/components/layout/Navbar";
+import Hero from "@/components/layout/Hero";
 
-const page = () => {
+export default function HomePage() {
   return (
-    <div>
-      hello world
-    </div>
-  )
+    <>
+      <Navbar />
+      <main>
+        <Hero />
+      </main>
+    </>
+  );
 }
-
-export default page
