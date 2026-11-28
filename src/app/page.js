@@ -3,6 +3,8 @@ import Hero from "@/components/layout/Hero";
 import PlatformHighlights from "@/components/layout/PlatformHighlights";
 import HowItWorks from "@/components/layout/HowItWorks";
 
+import FeaturedTuitions from "@/components/layout/FeaturedTuitions";
+
 export default function HomePage() {
   return (
     <>
@@ -10,6 +12,7 @@ export default function HomePage() {
       <main>
         <Hero />
         <PlatformHighlights />
+        <FeaturedTuitions />
         <HowItWorks />
       </main>
     </>
