@@ -11,7 +11,11 @@ import {
   LoaderCircle,
   AlertCircle,
   RefreshCw,
+  Pencil,
+  Trash2,
+  X,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 
@@ -21,6 +25,8 @@ export default function MyTuitionsPage() {
   const [tuitions, setTuitions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedTuition, setSelectedTuition] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchTuitions = async () => {
     try {
@@ -68,6 +74,49 @@ export default function MyTuitionsPage() {
       setError("Please login to view your tuitions.");
     }
   }, [isPending, session]);
+
+  const handleDelete = async () => {
+    if (!selectedTuition) return;
+
+    try {
+      setDeleting(true);
+
+      const { data, error: tokenError } = await authClient.token();
+
+      if (tokenError || !data?.token) {
+        throw new Error("Authentication failed. Please login again.");
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/tuitions/${selectedTuition._id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${data.token}`,
+          },
+          credentials: "include",
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to delete tuition.");
+      }
+
+      setTuitions((prev) =>
+        prev.filter((tuition) => tuition._id !== selectedTuition._id),
+      );
+
+      setSelectedTuition(null);
+      toast.success("Tuition deleted successfully!");
+    } catch (err) {
+      console.error("Delete tuition error:", err);
+      toast.error(err.message || "Something went wrong.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const getApprovalStyle = (status) => {
     switch (status) {
@@ -229,7 +278,7 @@ export default function MyTuitionsPage() {
                   </p>
                 )}
 
-                <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
+                <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
                   <span className="text-xs text-gray-400">
                     Posted{" "}
                     {tuition.createdAt
@@ -248,11 +297,90 @@ export default function MyTuitionsPage() {
                     {tuition.mode}
                   </span>
                 </div>
+
+                <div className="flex items-center gap-3 mt-5">
+                  <Link
+                    href={`/tutor/tuitions/edit/${tuition._id}`}
+                    className="flex-1 inline-flex items-center justify-center gap-2 border border-gray-200 text-[#10182B] hover:bg-gray-50 px-4 py-2.5 rounded-xl text-sm font-semibold transition"
+                  >
+                    <Pencil size={16} />
+                    Edit
+                  </Link>
+
+                  <button
+                    onClick={() => setSelectedTuition(tuition)}
+                    className="flex-1 inline-flex items-center justify-center gap-2 border border-red-100 text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-xl text-sm font-semibold transition"
+                  >
+                    <Trash2 size={16} />
+                    Delete
+                  </button>
+                </div>
               </article>
             ))}
           </div>
         )}
       </div>
+
+      {selectedTuition && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl">
+            <div className="flex items-start justify-between">
+              <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600">
+                <Trash2 size={23} />
+              </div>
+
+              <button
+                onClick={() => setSelectedTuition(null)}
+                disabled={deleting}
+                className="text-gray-400 hover:text-gray-700 transition disabled:opacity-50"
+                aria-label="Close modal"
+              >
+                <X size={21} />
+              </button>
+            </div>
+
+            <h2 className="text-xl font-bold text-[#10182B] mt-5">
+              Delete Tuition?
+            </h2>
+
+            <p className="text-sm text-gray-500 leading-6 mt-2">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-[#10182B]">
+                "{selectedTuition.title}"
+              </span>
+              ? This action cannot be undone.
+            </p>
+
+            <div className="flex gap-3 mt-7">
+              <button
+                onClick={() => setSelectedTuition(null)}
+                disabled={deleting}
+                className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-gray-50 transition disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition disabled:opacity-60 inline-flex items-center justify-center gap-2"
+              >
+                {deleting ? (
+                  <>
+                    <LoaderCircle size={16} className="animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={16} />
+                    Yes, Delete
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }
