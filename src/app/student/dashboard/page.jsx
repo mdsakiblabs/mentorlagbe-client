@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import UpgradePlanCard from "@/components/dashboard/UpgradePlanCard";
 import {
   ArrowRight,
   BookOpen,
@@ -283,6 +284,14 @@ export default function StudentDashboard() {
             })}
           </div>
         </section>
+
+        {/* Pro Upgrade */}
+        <UpgradePlanCard
+          role="student"
+          currentPlan={
+            stats.find((item) => item.label === "Current Plan")?.value || "Free"
+          }
+        />
 
         {/* Main Dashboard Grid */}
         <section className="grid grid-cols-1 xl:grid-cols-3 gap-6">

@@ -1,10 +1,10 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import UpgradePlanCard from "@/components/dashboard/UpgradePlanCard";
 import {
   Plus,
   BookOpen,
@@ -129,7 +129,9 @@ export default function TutorDashboard() {
         const { data, error: tokenError } = await authClient.token();
 
         if (tokenError) {
-          throw new Error(tokenError.message || "Could not retrieve access token.");
+          throw new Error(
+            tokenError.message || "Could not retrieve access token.",
+          );
         }
 
         const token = data?.token;
@@ -158,13 +160,13 @@ export default function TutorDashboard() {
 
         if (!statsResponse.ok || !statsResult.success) {
           throw new Error(
-            statsResult.message || "Failed to load tutor statistics."
+            statsResult.message || "Failed to load tutor statistics.",
           );
         }
 
         if (!tuitionsResponse.ok || !tuitionsResult.success) {
           throw new Error(
-            tuitionsResult.message || "Failed to load your tuition listings."
+            tuitionsResult.message || "Failed to load your tuition listings.",
           );
         }
 
@@ -199,7 +201,7 @@ export default function TutorDashboard() {
           ? dashboardData.currentPlan.charAt(0).toUpperCase() +
             dashboardData.currentPlan.slice(1)
           : "—"
-        : dashboardData?.[item.key] ?? "—",
+        : (dashboardData?.[item.key] ?? "—"),
   }));
 
   return (
@@ -257,6 +259,12 @@ export default function TutorDashboard() {
             </div>
           </div>
         </section>
+
+        {/* Pro Upgrade */}
+        <UpgradePlanCard
+          role="tutor"
+          currentPlan={dashboardData?.currentPlan || "Free"}
+        />
 
         {/* Error Message */}
         {error && (
@@ -421,8 +429,8 @@ export default function TutorDashboard() {
                   </h3>
 
                   <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500">
-                    You haven't created any tuition posts yet. Create your
-                    first listing and start connecting with students.
+                    You haven't created any tuition posts yet. Create your first
+                    listing and start connecting with students.
                   </p>
 
                   <Link
