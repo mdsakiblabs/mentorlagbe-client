@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -9,22 +9,41 @@ import {
   BookOpen,
   GraduationCap,
   CalendarDays,
-  Wallet,
   UserRound,
   Monitor,
   Building2,
   AlertCircle,
+  Phone,
+  Clock3,
+  Send,
+  X,
 } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import toast from "react-hot-toast";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function TuitionDetailsPage() {
   const { id } = useParams();
+  const router = useRouter();
+
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+
+  const user = session?.user;
 
   const [tuition, setTuition] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [applicationFormOpen, setApplicationFormOpen] = useState(false);
+  const [studentPhone, setStudentPhone] = useState("");
+  const [preferredSchedule, setPreferredSchedule] = useState("");
+  const [studentNote, setStudentNote] = useState("");
+  const [applying, setApplying] = useState(false);
+  const [hasApplied, setHasApplied] = useState(false);
+  const [checkingApplication, setCheckingApplication] = useState(false);
+
+  // Fetch tuition details
   useEffect(() => {
     const controller = new AbortController();
 
@@ -59,6 +78,133 @@ export default function TuitionDetailsPage() {
 
     return () => controller.abort();
   }, [id]);
+
+  // Check whether the student has already applied
+  useEffect(() => {
+    if (sessionPending || user?.role !== "student" || !id) return;
+
+    let cancelled = false;
+
+    const checkExistingApplication = async () => {
+      try {
+        setCheckingApplication(true);
+
+        const tokenResponse = await authClient.token();
+        const token = tokenResponse?.data?.token;
+
+        if (!token) return;
+
+        const response = await fetch(
+          `${API_URL}/api/applications/my-applications`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
+          },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) return;
+
+        const applications = Array.isArray(result.data)
+          ? result.data
+          : result.data?.applications || [];
+
+        const alreadyApplied = applications.some((application) => {
+          const applicationTuitionId =
+            application.tuitionId?._id || application.tuitionId;
+
+          return String(applicationTuitionId) === String(id);
+        });
+
+        if (!cancelled) {
+          setHasApplied(alreadyApplied);
+        }
+      } catch (err) {
+        console.error("Application check failed:", err);
+      } finally {
+        if (!cancelled) {
+          setCheckingApplication(false);
+        }
+      }
+    };
+
+    checkExistingApplication();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, sessionPending, user?.role]);
+
+  // Submit application
+  const handleApply = async (e) => {
+    e.preventDefault();
+
+    if (!user) {
+      toast.error("Please log in as a student to apply.");
+      router.push("/login");
+      return;
+    }
+
+    if (user.role !== "student") {
+      toast.error("Only students can apply for a tuition.");
+      return;
+    }
+
+    if (!studentPhone.trim() || !preferredSchedule.trim()) {
+      toast.error("Please provide your phone number and preferred schedule.");
+      return;
+    }
+
+    try {
+      setApplying(true);
+
+      const tokenResponse = await authClient.token();
+      const token = tokenResponse?.data?.token;
+
+      if (!token) {
+        throw new Error("Authentication failed. Please log in again.");
+      }
+
+      const response = await fetch(`${API_URL}/api/applications/${id}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          studentPhone: studentPhone.trim(),
+          preferredSchedule: preferredSchedule.trim(),
+          studentNote: studentNote.trim(),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        if (response.status === 409) {
+          setHasApplied(true);
+        }
+
+        throw new Error(result.message || "Failed to submit application.");
+      }
+
+      setHasApplied(true);
+      setApplicationFormOpen(false);
+      setStudentPhone("");
+      setPreferredSchedule("");
+      setStudentNote("");
+
+      toast.success(result.message || "Application submitted successfully!");
+    } catch (err) {
+      toast.error(err.message || "Something went wrong.");
+    } finally {
+      setApplying(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -263,10 +409,142 @@ export default function TuitionDetailsPage() {
                 </p>
               </div>
 
+              {/* Application Section */}
+              <div className="mt-6">
+                {sessionPending || checkingApplication ? (
+                  <button
+                    disabled
+                    className="w-full py-3 rounded-xl bg-gray-100 text-gray-500 font-bold"
+                  >
+                    Checking...
+                  </button>
+                ) : !user ? (
+                  <Link
+                    href="/login"
+                    className="w-full flex items-center justify-center gap-2 bg-[#10182B] text-white py-3 rounded-xl font-bold hover:bg-[#1C2945] transition"
+                  >
+                    Apply Now
+                    <Send size={17} />
+                  </Link>
+                ) : user.role !== "student" ? (
+                  <div className="p-4 rounded-xl bg-gray-100 text-center">
+                    <p className="text-sm font-semibold text-gray-600">
+                      Only student accounts can apply for a tuition.
+                    </p>
+                  </div>
+                ) : hasApplied ? (
+                  <div className="w-full flex items-center justify-center gap-2 bg-[#C7F36B]/40 text-[#10182B] py-3 rounded-xl font-bold">
+                    <span>✓</span>
+                    Already Applied
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setApplicationFormOpen(!applicationFormOpen)}
+                    className="w-full flex items-center justify-center gap-2 bg-[#10182B] text-white py-3 rounded-xl font-bold hover:bg-[#1C2945] transition"
+                  >
+                    {applicationFormOpen
+                      ? "Close Application Form"
+                      : "Apply Now"}
+                    {applicationFormOpen ? <X size={17} /> : <Send size={17} />}
+                  </button>
+                )}
+              </div>
+
+              {applicationFormOpen &&
+                user?.role === "student" &&
+                !hasApplied && (
+                  <form onSubmit={handleApply} className="mt-5 space-y-4">
+                    <div>
+                      <h3 className="font-bold text-[#10182B]">
+                        Apply for this Tuition
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Fill in your details to send an application to the
+                        tutor.
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-[#10182B] mb-2">
+                        Phone Number *
+                      </label>
+                      <div className="relative">
+                        <Phone
+                          size={17}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        />
+                        <input
+                          type="tel"
+                          value={studentPhone}
+                          onChange={(e) => setStudentPhone(e.target.value)}
+                          maxLength={20}
+                          required
+                          placeholder="01XXXXXXXXX"
+                          className="w-full border border-gray-200 rounded-xl py-3 pl-10 pr-3 text-sm outline-none focus:border-[#10182B] transition"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-[#10182B] mb-2">
+                        Preferred Schedule *
+                      </label>
+                      <div className="relative">
+                        <Clock3
+                          size={17}
+                          className="absolute left-3 top-3.5 text-gray-400"
+                        />
+                        <textarea
+                          value={preferredSchedule}
+                          onChange={(e) => setPreferredSchedule(e.target.value)}
+                          required
+                          rows={2}
+                          placeholder="e.g. Sat, Mon & Wed — 5:00 PM"
+                          className="w-full border border-gray-200 rounded-xl py-3 pl-10 pr-3 text-sm outline-none focus:border-[#10182B] transition resize-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-[#10182B] mb-2">
+                        Additional Note
+                        <span className="text-gray-400 font-normal">
+                          {" "}
+                          (Optional)
+                        </span>
+                      </label>
+                      <textarea
+                        value={studentNote}
+                        onChange={(e) => setStudentNote(e.target.value)}
+                        rows={3}
+                        placeholder="Write something about yourself..."
+                        className="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-[#10182B] transition resize-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={applying}
+                      className="w-full flex items-center justify-center gap-2 bg-[#C7F36B] text-[#10182B] py-3 rounded-xl font-bold hover:bg-[#b9e65c] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {applying ? "Submitting..." : "Submit Application"}
+                      {!applying && <Send size={17} />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setApplicationFormOpen(false)}
+                      className="w-full text-sm font-semibold text-gray-500 hover:text-[#10182B] transition"
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                )}
+
               <div className="mt-6 p-4 bg-[#C7F36B]/20 rounded-2xl">
                 <p className="text-sm text-[#10182B] leading-6">
-                  Interested in this tuition? You can apply to become the
-                  student's tutor through MentorLagbe.
+                  Interested in this tuition? Submit your application and the
+                  tutor will be able to review it.
                 </p>
               </div>
             </div>
