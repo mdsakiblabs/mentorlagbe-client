@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
@@ -14,9 +15,10 @@ import {
   Sparkles,
   CalendarDays,
   Plus,
+  RefreshCw,
 } from "lucide-react";
 
-const stats = [
+const initialStats = [
   {
     label: "Total Applications",
     value: "—",
@@ -40,17 +42,149 @@ const stats = [
   },
   {
     label: "Current Plan",
-    value: "Free",
+    value: "—",
     note: "Explore your upgrade options",
     icon: Sparkles,
     iconStyle: "bg-purple-50 text-purple-600",
   },
 ];
 
+const statusStyles = {
+  accepted: "bg-emerald-50 text-emerald-700",
+  pending: "bg-amber-50 text-amber-700",
+  rejected: "bg-red-50 text-red-700",
+};
+
+function formatDate(date) {
+  if (!date) return "Date unavailable";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Date unavailable";
+  }
+
+  return parsedDate.toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function StudentDashboard() {
   const { data: session, isPending } = authClient.useSession();
 
+  const [stats, setStats] = useState(initialStats);
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const studentName = session?.user?.name?.split(" ")[0] || "Student";
+
+  useEffect(() => {
+    if (isPending || !session?.user) return;
+
+    let isMounted = true;
+
+    const fetchDashboardData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const tokenResponse = await authClient.token();
+        const token = tokenResponse?.data?.token;
+
+        if (tokenResponse?.error || !token) {
+          throw new Error("Unable to authenticate your request.");
+        }
+
+        const headers = {
+          Authorization: `Bearer ${token}`,
+        };
+
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
+        const [statsResponse, applicationsResponse] = await Promise.all([
+          fetch(`${baseUrl}/api/applications/my-stats`, {
+            headers,
+            credentials: "include",
+          }),
+          fetch(`${baseUrl}/api/applications/my-applications`, {
+            headers,
+            credentials: "include",
+          }),
+        ]);
+
+        if (!statsResponse.ok || !applicationsResponse.ok) {
+          console.log("Stats API:", statsResponse.status);
+          console.log("Applications API:", applicationsResponse.status);
+
+          console.log("Stats Response:", await statsResponse.clone().text());
+          console.log(
+            "Applications Response:",
+            await applicationsResponse.clone().text(),
+          );
+
+          throw new Error("Failed to load dashboard data.");
+        }
+
+        const statsResult = await statsResponse.json();
+        const applicationsResult = await applicationsResponse.json();
+
+        if (!statsResult.success || !applicationsResult.success) {
+          throw new Error("Unable to retrieve your dashboard information.");
+        }
+
+        if (!isMounted) return;
+
+        const statsData = statsResult.data || {};
+        const applicationList = applicationsResult.data || [];
+
+        setStats([
+          {
+            ...initialStats[0],
+            value: statsData.totalApplied ?? 0,
+          },
+          {
+            ...initialStats[1],
+            value: statsData.acceptedApplications ?? 0,
+          },
+          {
+            ...initialStats[2],
+            value: statsData.pendingApplications ?? 0,
+          },
+          {
+            ...initialStats[3],
+            value: statsData.currentPlan || "Free",
+          },
+        ]);
+
+        setApplications(
+          [...applicationList]
+            .sort(
+              (a, b) => new Date(b.appliedAt || 0) - new Date(a.appliedAt || 0),
+            )
+            .slice(0, 3),
+        );
+      } catch (err) {
+        console.error("Student dashboard error:", err);
+
+        if (isMounted) {
+          setError(err.message || "Something went wrong.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchDashboardData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isPending, session?.user]);
 
   return (
     <DashboardLayout role="student">
@@ -108,6 +242,7 @@ export default function StudentDashboard() {
                 A snapshot of your learning activity
               </p>
             </div>
+
             <span className="rounded-lg bg-white border border-gray-100 px-3 py-1.5 text-xs font-medium text-gray-500">
               Account Summary
             </span>
@@ -128,6 +263,7 @@ export default function StudentDashboard() {
                     >
                       <Icon size={21} />
                     </div>
+
                     <span className="text-xs font-medium text-gray-400">
                       Overview
                     </span>
@@ -138,7 +274,7 @@ export default function StudentDashboard() {
                   </p>
 
                   <h3 className="mt-1 text-3xl font-bold text-[#10182B]">
-                    {item.value}
+                    {loading ? "..." : item.value}
                   </h3>
 
                   <p className="mt-2 text-xs text-gray-400">{item.note}</p>
@@ -170,26 +306,86 @@ export default function StudentDashboard() {
               </Link>
             </div>
 
-            <div className="mt-7 flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-[#F7F8F4]/70 px-5 py-12 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm">
-                <FileText size={26} className="text-gray-400" />
-              </div>
+            <div className="mt-7">
+              {loading ? (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <RefreshCw
+                    size={24}
+                    className="animate-spin text-[#83A92C]"
+                  />
+                  <p className="mt-3 text-sm text-gray-500">
+                    Loading your applications...
+                  </p>
+                </div>
+              ) : error ? (
+                <div className="rounded-xl border border-red-100 bg-red-50 px-5 py-10 text-center">
+                  <p className="text-sm font-medium text-red-600">{error}</p>
+                  <p className="mt-2 text-xs text-red-500">
+                    Please refresh the page and try again.
+                  </p>
+                </div>
+              ) : applications.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-[#F7F8F4]/70 px-5 py-12 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm">
+                    <FileText size={26} className="text-gray-400" />
+                  </div>
 
-              <h3 className="mt-4 font-bold text-[#10182B]">
-                Your applications will appear here
-              </h3>
+                  <h3 className="mt-4 font-bold text-[#10182B]">
+                    Your applications will appear here
+                  </h3>
 
-              <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500">
-                Once you apply for a tuition, you can monitor its status and
-                track tutor responses from here.
-              </p>
+                  <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500">
+                    Once you apply for a tuition, you can monitor its status and
+                    track tutor responses from here.
+                  </p>
 
-              <Link
-                href="/tuitions"
-                className="mt-5 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#10182B] hover:border-[#C7F36B] transition"
-              >
-                Find your first tuition <ArrowRight size={16} />
-              </Link>
+                  <Link
+                    href="/tuitions"
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#10182B] hover:border-[#C7F36B] transition"
+                  >
+                    Find your first tuition <ArrowRight size={16} />
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {applications.map((application) => {
+                    const status =
+                      application.status?.toLowerCase() || "pending";
+
+                    return (
+                      <div
+                        key={application._id}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-gray-100 p-4 transition hover:border-[#C7F36B]/70"
+                      >
+                        <div className="min-w-0">
+                          <h3 className="truncate font-bold text-[#10182B]">
+                            {application.tuitionTitle || "Untitled Tuition"}
+                          </h3>
+
+                          <p className="mt-1 text-sm text-gray-500">
+                            {application.subject || "Subject unavailable"}
+                            {application.tutorName
+                              ? ` · ${application.tutorName}`
+                              : ""}
+                          </p>
+
+                          <p className="mt-1 text-xs text-gray-400">
+                            Applied on {formatDate(application.appliedAt)}
+                          </p>
+                        </div>
+
+                        <span
+                          className={`w-fit shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
+                            statusStyles[status] || "bg-gray-100 text-gray-600"
+                          }`}
+                        >
+                          {status}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
