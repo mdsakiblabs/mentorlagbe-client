@@ -202,7 +202,7 @@ export default function StudentDashboard() {
                 YOUR LEARNING SPACE
               </div>
 
-              <h2 className="mt-5 text-3xl sm:text-4xl font-bold tracking-tight">
+              <h2 className="mt-5 text-3xl sm:text-4xl font-bold tracking-tight text-[#C7F36B]">
                 {isPending ? "Welcome back!" : `Welcome back, ${studentName}!`}
               </h2>
 
@@ -213,7 +213,7 @@ export default function StudentDashboard() {
 
               <Link
                 href="/tuitions"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#C7F36B] px-5 py-3 text-sm font-bold text-[#10182B] transition hover:bg-[#b8e45b]"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#C7F36B] px-5 py-3 text-sm font-bold !text-gray-900 transition hover:bg-[#b8e45b]"
               >
                 Explore Tuitions
                 <ArrowRight size={17} />

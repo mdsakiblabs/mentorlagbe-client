@@ -108,7 +108,7 @@ export default function DashboardSidebar({ role = "student" }) {
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all ${
                   active
-                    ? "bg-[#C7F36B] text-[#10182B] shadow-lg shadow-[#C7F36B]/10"
+                    ? "bg-[#C7F36B] !text-gray-800 shadow-lg shadow-[#C7F36B]/10"
                     : "text-gray-400 hover:text-white hover:bg-white/[0.06]"
                 }`}
               >

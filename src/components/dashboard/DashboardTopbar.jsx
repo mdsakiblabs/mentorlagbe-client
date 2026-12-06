@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ChevronDown, LogOut, Home } from "lucide-react";
+import { ChevronDown, LogOut, Home } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 const pageTitles = {
@@ -70,14 +70,6 @@ export default function DashboardTopbar({ role = "student", onMenuClick }) {
       </div>
 
       <div className="flex items-center gap-3 sm:gap-5">
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative w-10 h-10 rounded-xl flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-[#10182B] transition"
-        >
-          <Bell size={20} />
-          <span className="absolute top-2 right-2 w-2 h-2 bg-[#C7F36B] rounded-full border-2 border-white" />
-        </button>
 
         <div className="relative">
           <button

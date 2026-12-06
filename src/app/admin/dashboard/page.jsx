@@ -243,7 +243,7 @@ export default function AdminDashboard() {
               ADMIN WORKSPACE
             </div>
 
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[42px]">
+            <h1 className="mt-5 text-[#C7F36B] text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[42px]">
               Welcome back, {adminName}!
             </h1>
 
@@ -255,7 +255,7 @@ export default function AdminDashboard() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/admin/tuitions"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#C7F36B] px-5 py-3 text-sm font-bold text-[#10182B] transition hover:bg-[#b8e45b]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#C7F36B] px-5 py-3 text-sm font-bold !text-gray-900 transition hover:bg-[#b8e45b]"
               >
                 Review Tuitions <ArrowRight size={17} />
               </Link>

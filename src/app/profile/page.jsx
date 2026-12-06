@@ -365,7 +365,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="min-w-0 flex-1">
-              <h2 className="text-xl sm:text-2xl font-bold truncate">
+              <h2 className="text-xl sm:text-2xl font-bold truncate text-[#A3E635]">
                 {profile.name || "Your Name"}
               </h2>
               <p className="text-sm text-slate-300 mt-1 break-all">
