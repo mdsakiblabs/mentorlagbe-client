@@ -128,9 +128,9 @@ export default function DashboardSidebar({ role = "student" }) {
         </p>
 
         <Link
-          href={`/${role}/profile`}
+          href="/profile"
           className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all ${
-            pathname === `/${role}/profile`
+            pathname === "/profile"
               ? "bg-[#C7F36B] text-[#10182B]"
               : "text-gray-400 hover:text-white hover:bg-white/[0.06]"
           }`}
