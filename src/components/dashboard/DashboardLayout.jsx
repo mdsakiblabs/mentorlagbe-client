@@ -1,20 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import DashboardSidebar from "./DashboardSidebar";
 import DashboardTopbar from "./DashboardTopbar";
 
 export default function DashboardLayout({ children, role }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const pathname = usePathname();
 
   return (
     <div className="min-h-screen bg-[#F7F8F4]">
       <div className="flex min-h-screen">
         {/* Desktop Sidebar */}
-        <div className="hidden lg:block shrink-0">
+        <div className="hidden shrink-0 lg:block">
           <DashboardSidebar role={role} />
         </div>
 
@@ -28,12 +26,12 @@ export default function DashboardLayout({ children, role }) {
               className="absolute inset-0 bg-[#10182B]/50 backdrop-blur-sm"
             />
 
-            <div className="relative w-[280px] max-w-[85vw] h-full shadow-2xl">
+            <div className="relative h-full w-[280px] max-w-[85vw] shadow-2xl">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close sidebar"
-                className="absolute top-5 -right-12 w-9 h-9 rounded-lg bg-white text-[#10182B] flex items-center justify-center"
+                className="absolute -right-12 top-5 flex size-9 items-center justify-center rounded-lg bg-white text-[#10182B]"
               >
                 <X size={20} />
               </button>
@@ -44,14 +42,13 @@ export default function DashboardLayout({ children, role }) {
         )}
 
         {/* Main Content */}
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <DashboardTopbar
-            key={pathname}
             role={role}
             onMenuClick={() => setSidebarOpen(true)}
           />
 
-          <main className="w-full max-w-[1600px] mx-auto p-5 sm:p-7 lg:p-9">
+          <main className="mx-auto w-full max-w-[1600px] p-5 sm:p-7 lg:p-9">
             {children}
           </main>
         </div>

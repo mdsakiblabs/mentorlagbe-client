@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ChevronDown, LogOut, UserRound, Menu } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Home } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 const pageTitles = {
@@ -22,6 +23,8 @@ export default function DashboardTopbar({ role = "student", onMenuClick }) {
 
   const title = pageTitles[pathname] || "Dashboard";
   const userName = session?.user?.name || role;
+  const userImage = session?.user?.image;
+  const userInitial = userName.charAt(0).toUpperCase();
 
   const handleLogout = async () => {
     try {
@@ -50,7 +53,7 @@ export default function DashboardTopbar({ role = "student", onMenuClick }) {
           className="lg:hidden w-10 h-10 rounded-xl border border-gray-200 flex items-center justify-center text-[#10182B]"
           aria-label="Open navigation"
         >
-          <Menu size={21} />
+          <span className="text-xl">☰</span>
         </button>
 
         <div>
@@ -82,8 +85,16 @@ export default function DashboardTopbar({ role = "student", onMenuClick }) {
             onClick={() => setProfileOpen((prev) => !prev)}
             className="flex items-center gap-2 sm:gap-3 rounded-xl hover:bg-gray-50 p-1.5 transition"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#10182B] flex items-center justify-center text-[#C7F36B]">
-              <UserRound size={20} />
+            <div className="w-10 h-10 rounded-xl bg-[#10182B] overflow-hidden flex items-center justify-center text-[#C7F36B] font-bold text-lg">
+              {userImage ? (
+                <img
+                  src={userImage}
+                  alt={userName}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                userInitial
+              )}
             </div>
 
             <div className="hidden sm:block text-left">
@@ -100,13 +111,22 @@ export default function DashboardTopbar({ role = "student", onMenuClick }) {
           </button>
 
           {profileOpen && (
-            <div className="absolute right-0 top-14 w-52 bg-white border border-gray-100 rounded-xl shadow-xl shadow-[#10182B]/10 p-2">
+            <div className="absolute right-0 top-14 w-56 bg-white border border-gray-100 rounded-xl shadow-xl shadow-[#10182B]/10 p-2">
               <div className="px-3 py-2 border-b border-gray-100 mb-1">
                 <p className="text-xs text-gray-400">Signed in as</p>
                 <p className="text-sm font-semibold text-[#10182B]">
                   {userName}
                 </p>
               </div>
+
+              <Link
+                href="/"
+                onClick={() => setProfileOpen(false)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#10182B] hover:bg-gray-50 transition"
+              >
+                <Home size={17} />
+                Back to Homepage
+              </Link>
 
               <button
                 type="button"
