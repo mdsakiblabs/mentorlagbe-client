@@ -110,7 +110,7 @@ export default function Footer() {
             <div className="mt-5 flex flex-col items-center gap-4 text-sm text-white/55 sm:items-start">
               <div className="flex items-center gap-3">
                 <Mail size={17} className="shrink-0 text-[#C7F36B]" />
-                <span>support@mentorlagbe.com</span>
+                <span>mdsakibhasanankon@gmail.com</span>
               </div>
 
               <div className="flex items-center gap-3">
