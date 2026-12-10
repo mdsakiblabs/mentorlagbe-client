@@ -136,7 +136,7 @@ export default function RegisterPage() {
               Start your journey
             </span>
 
-            <h1 className="text-4xl xl:text-5xl font-bold leading-tight mt-5">
+            <h1 className="text-4xl xl:text-5xl font-bold leading-tight mt-5 text-white">
               Better learning.
               <br />
               Better teaching.
