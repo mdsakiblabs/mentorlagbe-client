@@ -63,11 +63,11 @@ export default function UpgradePlanCard({ role, currentPlan = "free" }) {
             MENTORLAGBE PRO
           </div>
 
-          <h2 className="mt-4 text-xl font-bold sm:text-2xl">
+          <h2 className="mt-4 text-[#C7F36B] text-xl font-bold sm:text-2xl">
             {isPro ? "You're a Pro Member!" : "Take Your Experience Further"}
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-gray-300">
+          <p className="mt-2 text-sm leading-6 text-gray-400">
             {isPro
               ? "Your account is already upgraded. Enjoy your Pro membership."
               : "Unlock the Pro experience and get more out of your MentorLagbe account."}
