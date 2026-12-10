@@ -11,6 +11,7 @@ import {
   EyeOff,
   ArrowRight,
   BookOpen,
+  Globe,
 } from "lucide-react";
 
 export default function RegisterPage() {
@@ -36,6 +37,44 @@ export default function RegisterPage() {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleGoogleSignUp = async () => {
+    setError("");
+
+    try {
+      setLoading(true);
+
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: `${window.location.origin}/auth/callback`,
+        additionalData: {
+          role: formData.role,
+        },
+      });
+    } catch (err) {
+      setError(err.message || "Google sign-up failed.");
+      setLoading(false);
+    }
+  };
+
+  const handleGitHubSignUp = async () => {
+    setError("");
+
+    try {
+      setLoading(true);
+
+      await authClient.signIn.social({
+        provider: "github",
+        callbackURL: `${window.location.origin}/auth/callback`,
+        additionalData: {
+          role: formData.role,
+        },
+      });
+    } catch (err) {
+      setError(err.message || "GitHub sign-up failed.");
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -303,6 +342,26 @@ export default function RegisterPage() {
             >
               {loading ? "Creating account..." : "Create Account"}
               {!loading && <ArrowRight size={19} />}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGoogleSignUp}
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-3 border border-gray-200 text-[#10182B] font-semibold py-3 rounded-xl hover:bg-gray-50 transition disabled:opacity-60"
+            >
+              <Globe size={19} />
+              Continue with Google
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGitHubSignUp}
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-3 border border-gray-200 text-[#10182B] font-semibold py-3 rounded-xl hover:bg-gray-50 transition disabled:opacity-60"
+            >
+              <Globe size={19} />
+              Continue with GitHub
             </button>
           </form>
 

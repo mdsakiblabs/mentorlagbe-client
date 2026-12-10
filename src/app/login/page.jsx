@@ -11,6 +11,7 @@ import {
   ArrowRight,
   LogIn,
   ShieldCheck,
+  Globe,
 } from "lucide-react";
 
 export default function LoginPage() {
@@ -21,6 +22,46 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const handleGoogleSignIn = async () => {
+    setError("");
+
+    try {
+      setLoading(true);
+
+      const { error: authError } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: `${window.location.origin}/auth/callback`,
+      });
+
+      if (authError) {
+        throw new Error(authError.message || "Google sign-in failed.");
+      }
+    } catch (err) {
+      setError(err.message || "Google sign-in failed.");
+      setLoading(false);
+    }
+  };
+
+  const handleGitHubSignIn = async () => {
+    setError("");
+
+    try {
+      setLoading(true);
+
+      const { error: authError } = await authClient.signIn.social({
+        provider: "github",
+        callbackURL: `${window.location.origin}/auth/callback`,
+      });
+
+      if (authError) {
+        throw new Error(authError.message || "GitHub sign-in failed.");
+      }
+    } catch (err) {
+      setError(err.message || "GitHub sign-in failed.");
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -190,6 +231,25 @@ export default function LoginPage() {
             >
               {loading ? "Signing in..." : "Sign In"}
               {!loading && <ArrowRight size={19} />}
+            </button>
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-3 border border-gray-200 text-[#10182B] font-semibold py-3 rounded-xl hover:bg-gray-50 transition disabled:opacity-60"
+            >
+              <Globe size={19} />
+              Continue with Google
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGitHubSignIn}
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-3 border border-gray-200 text-[#10182B] font-semibold py-3 rounded-xl hover:bg-gray-50 transition disabled:opacity-60"
+            >
+              <Globe size={19} />
+              Continue with GitHub
             </button>
           </form>
 
