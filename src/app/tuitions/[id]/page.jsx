@@ -421,7 +421,7 @@ export default function TuitionDetailsPage() {
                 ) : !user ? (
                   <Link
                     href="/login"
-                    className="w-full flex items-center justify-center gap-2 bg-[#10182B] text-white py-3 rounded-xl font-bold hover:bg-[#1C2945] transition"
+                    className="w-full flex items-center justify-center gap-2 bg-[#10182B] !text-white py-3 rounded-xl font-bold hover:bg-[#1C2945] transition"
                   >
                     Apply Now
                     <Send size={17} />
