@@ -378,14 +378,16 @@ export default function ProfilePage() {
                   {roleLabels[role] || role}
                 </span>
 
-                <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold flex items-center gap-1.5">
-                  {profile.plan === "pro" ? (
-                    <Crown size={14} className="text-amber-300" />
-                  ) : (
-                    <Sparkles size={14} className="text-[#A3E635]" />
-                  )}
-                  {profile.plan === "pro" ? "Pro Member" : "Free Plan"}
-                </span>
+                {role !== "admin" && (
+                  <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold flex items-center gap-1.5">
+                    {profile.plan === "pro" ? (
+                      <Crown size={14} className="text-amber-300" />
+                    ) : (
+                      <Sparkles size={14} className="text-[#A3E635]" />
+                    )}
+                    {profile.plan === "pro" ? "Pro Member" : "Free Plan"}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -554,17 +556,19 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                    <Sparkles size={19} />
+                {role !== "admin" && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                      <Sparkles size={19} />
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-400">Current Plan</p>
+                      <p className="text-sm font-bold text-slate-700 capitalize">
+                        {profile.plan || "Free"}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-slate-400">Current Plan</p>
-                    <p className="text-sm font-bold text-slate-700 capitalize">
-                      {profile.plan || "Free"}
-                    </p>
-                  </div>
-                </div>
+                )}
 
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
